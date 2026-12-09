@@ -22,13 +22,13 @@
 
 **PropertyWalay** aggregates live property listings from major Pakistani portals (Zameen, Graana, Lamudi), exposes them through a modern web app, and layers AI on top: natural-language search (English & Roman Urdu), RAG-based recommendations, price/trend analytics, automated agent meetings, and export tools (PowerPoint decks, location videos).
 
-| Problem | Solution |
-|--------|----------|
-| Fragmented listings across sites | Scrapers + single Supabase/Postgres catalog |
-| Complex filters & language barriers | NLU chatbot + voice-friendly queries |
-| Stale or duplicate data | Scheduled ingestion pipeline |
-| Slow agent workflows | Meeting scheduling, PPT/video generation |
-| Opaque market pricing | Trends module with charts & maps |
+| Problem                             | Solution                                    |
+| ----------------------------------- | ------------------------------------------- |
+| Fragmented listings across sites    | Scrapers + single Supabase/Postgres catalog |
+| Complex filters & language barriers | NLU chatbot + voice-friendly queries        |
+| Stale or duplicate data             | Scheduled ingestion pipeline                |
+| Slow agent workflows                | Meeting scheduling, PPT/video generation    |
+| Opaque market pricing               | Trends module with charts & maps            |
 
 ---
 
@@ -98,7 +98,7 @@ flowchart LR
   T --> A[content_recommender.pth]
 ```
 
-See [Model Training/README.md](Model%20Training/README.md) for CLI usage. This module uses **no `.env`** — only command-line paths.
+See [Model Training/README.md](<Model%20Training/README.md>) for CLI usage. This module uses **no `.env`** — only command-line paths.
 
 ### Module map (backend)
 
@@ -115,14 +115,14 @@ flowchart TB
 
 ## Tech stack
 
-| Layer | Technologies |
-|-------|----------------|
-| **Frontend** | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Zustand, Supabase SSR |
-| **Backend** | FastAPI, SQLAlchemy, Pydantic, Redis, python-pptx |
-| **Database** | PostgreSQL via Supabase (profiles, listings, meetings, embeddings) |
-| **Scrapers** | Python (`Scrappers/`) |
-| **Model training** | scikit-learn, PyTorch (`Model Training/`) |
-| **AI** | RAG / embeddings, OpenAI-compatible flows (chatbot module) |
+| Layer                    | Technologies                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| **Frontend**       | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Zustand, Supabase SSR |
+| **Backend**        | FastAPI, SQLAlchemy, Pydantic, Redis, python-pptx                                               |
+| **Database**       | PostgreSQL via Supabase (profiles, listings, meetings, embeddings)                              |
+| **Scrapers**       | Python (`Scrappers/`)                                                                         |
+| **Model training** | scikit-learn, PyTorch (`Model Training/`)                                                     |
+| **AI**             | RAG / embeddings, OpenAI-compatible flows (chatbot module)                                      |
 
 ---
 
@@ -157,8 +157,8 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-- API: http://localhost:8000  
-- Swagger: http://localhost:8000/docs  
+- API: http://localhost:8000
+- Swagger: http://localhost:8000/docs
 
 ### 3. Frontend
 
@@ -169,7 +169,7 @@ pnpm install
 pnpm dev
 ```
 
-- App: http://localhost:3000  
+- App: http://localhost:3000
 
 ### 4. Scrapers (optional — refresh listings)
 
@@ -191,14 +191,14 @@ python run_training.py
 
 Artifacts are written to `Model Training/output/artifacts/` (gitignored). No `.env` in this folder — use `--scrapers-dir` if scraper JSON is not in `../Scrappers`.
 
-Details: [Model Training/README.md](Model%20Training/README.md).
+Details: [Model Training/README.md](<Model%20Training/README.md>).
 
 ### Environment variables (summary)
 
-| Location | Purpose |
-|----------|---------|
-| `backend/.env` | Supabase, `DATABASE_URL`, CORS, Redis, JWT |
-| `frontend/.env.local` | Supabase public keys, API base URL |
+| Location                | Purpose                                      |
+| ----------------------- | -------------------------------------------- |
+| `backend/.env`        | Supabase, `DATABASE_URL`, CORS, Redis, JWT |
+| `frontend/.env.local` | Supabase public keys, API base URL           |
 
 Full backend template: [backend/README.md](backend/README.md).
 
@@ -235,13 +235,13 @@ property-walay/
 
 Base path: `/api/v1`
 
-| Module | Examples |
-|--------|----------|
+| Module               | Examples                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------- |
 | **Properties** | `GET /properties`, `GET /properties/{id}`, filters by source, beds, price, area |
-| **Trends** | Market analytics and movers |
-| **PPT** | Export property presentations |
-| **Chatbot** | NL search / recommendations |
-| **Meetings** | Schedule and list meetings |
+| **Trends**     | Market analytics and movers                                                         |
+| **PPT**        | Export property presentations                                                       |
+| **Chatbot**    | NL search / recommendations                                                         |
+| **Meetings**   | Schedule and list meetings                                                          |
 
 Interactive docs: run the backend and open `/docs`.
 
@@ -249,18 +249,18 @@ Interactive docs: run the backend and open `/docs`.
 
 ## Frontend routes
 
-| Route | Description |
-|-------|-------------|
-| `/` | Landing / marketing |
-| `/login`, `/signup` | Supabase auth |
-| `/dashboard` | User home |
-| `/dashboard/chatbot` | AI property assistant |
-| `/dashboard/search` | Property search & detail |
-| `/dashboard/trends` | Market trends |
-| `/dashboard/meetings` | Meeting management |
-| `/dashboard/history` | Search history |
-| `/dashboard/settings` | Profile & avatar |
-| `/about` | About the project |
+| Route                   | Description              |
+| ----------------------- | ------------------------ |
+| `/`                   | Landing / marketing      |
+| `/login`, `/signup` | Supabase auth            |
+| `/dashboard`          | User home                |
+| `/dashboard/chatbot`  | AI property assistant    |
+| `/dashboard/search`   | Property search & detail |
+| `/dashboard/trends`   | Market trends            |
+| `/dashboard/meetings` | Meeting management       |
+| `/dashboard/history`  | Search history           |
+| `/dashboard/settings` | Profile & avatar         |
+| `/about`              | About the project        |
 
 ---
 
@@ -280,15 +280,14 @@ Contract-first changes: update `backend/app/schemas/<module>/` and `frontend/typ
 
 ## Team
 
-FYP project — **National University of Computer & Emerging Sciences (FAST-NU), Islamabad**
+FYP project — **COMSATS University Islamabad, Wah Campus**
 
-| Name | ID |
-|------|-----|
-| Hammad Zahid | 22I-2433 |
-| Shazer Nadeem | 22I-2043 |
-| Moaz Murtaza | 22I-1902 |
+| Name         | ID           |
+| ------------ | ------------ |
+| Zaryab Khan  | FA23-BCS-031 |
+| Talha Waheed | FA23-BCS-021 |
 
-Supervisor: **Dr. Adil Majeed** · Session 2022–2026
+Supervisor: **Mr. Taimur Sajjad** · Session 2023–2027
 
 ---
 
