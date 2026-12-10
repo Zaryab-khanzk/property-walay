@@ -85,7 +85,16 @@ export function MeetingsPage() {
           setMeetings(((data ?? []) as unknown) as MeetingWithProperty[]);
         }
       } catch (err) {
-        console.error(err);
+        const errorDetails =
+          typeof err === "object" && err !== null
+            ? {
+                message: "message" in err ? err.message : undefined,
+                code: "code" in err ? err.code : undefined,
+                details: "details" in err ? err.details : undefined,
+                hint: "hint" in err ? err.hint : undefined,
+              }
+            : { message: String(err) };
+        console.error("Failed to load meetings:", errorDetails);
         toast.error("Failed to load meetings");
       } finally {
         if (!cancelled) setLoading(false);

@@ -8,9 +8,12 @@ This directory contains SQL migration files for setting up the database schema.
 
 1. Go to your Supabase project dashboard: [https://app.supabase.com](https://app.supabase.com)
 2. Navigate to **SQL Editor**
-3. Copy the contents of `001_create_profiles_table.sql`
-4. Paste and run the SQL in the SQL Editor
-5. Click **Run** to execute the migration
+3. Run every SQL file in `migrations/` in numeric order, one at a time
+4. Wait for each migration to succeed before running the next one
+
+Migration `005_create_meetings_table.sql` creates the base `properties` catalog
+and the `meetings` table. Creating the catalog does not load listings; run the
+property ingestion process separately to populate it.
 
 ### Option 2: Using Supabase CLI
 
