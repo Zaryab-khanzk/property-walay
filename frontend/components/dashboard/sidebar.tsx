@@ -22,7 +22,7 @@ interface SidebarProps {
 export function Sidebar({ className }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, profile, loading } = useUserProfile();
+  const { user, profile } = useUserProfile();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const supabase = useMemo(() => createClient(), []);
@@ -38,10 +38,6 @@ export function Sidebar({ className }: SidebarProps) {
     profile
   );
   const avatarUrl = useAvatarUrl(profile?.avatar);
-
-  if (loading) {
-    return null;
-  }
 
   return (
     <>

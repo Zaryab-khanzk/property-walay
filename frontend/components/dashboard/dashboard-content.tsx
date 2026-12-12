@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -19,34 +20,35 @@ import { Bookmark, Calendar, Bell, Search, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
 export function DashboardContent() {
-  const { user, profile, loading: userLoading } = useUserProfile();
+  const [currentDate, setCurrentDate] = useState("");
+  const [currentTimestamp, setCurrentTimestamp] = useState<number | null>(null);
+  const { user, profile } = useUserProfile();
   const {
     properties: recommendedProps,
     loading: propertiesLoading,
     error: propertiesError,
   } = useRecommendedProperties(3);
 
-  const loading = userLoading || propertiesLoading;
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <div className="border-primary h-8 w-8 animate-spin rounded-full border-b-2" />
-      </div>
-    );
-  }
-
   const firstName =
     profile?.first_name ||
     user?.user_metadata?.first_name ||
     user?.email?.split("@")[0] ||
     "User";
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const now = Date.now();
+      setCurrentTimestamp(now);
+      setCurrentDate(
+        new Date(now).toLocaleDateString("en-US", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+      );
+    }, 0);
+    return () => window.clearTimeout(timerId);
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -107,7 +109,11 @@ export function DashboardContent() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {dashboardActivities.slice(0, 5).map((activity) => (
-                  <ActivityItem key={activity.id} activity={activity} />
+                  <ActivityItem
+                    key={activity.id}
+                    activity={activity}
+                    now={currentTimestamp}
+                  />
                 ))}
               </CardContent>
             </Card>
@@ -208,7 +214,11 @@ export function DashboardContent() {
                 </Button>
               </CardHeader>
               <CardContent className="space-y-4">
-                {propertiesError ? (
+                {propertiesLoading ? (
+                  <div className="flex justify-center py-4">
+                    <div className="border-primary h-6 w-6 animate-spin rounded-full border-b-2" />
+                  </div>
+                ) : propertiesError ? (
                   <div className="text-muted-foreground py-4 text-center text-sm">
                     Failed to load properties. Please try again later.
                   </div>

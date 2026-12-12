@@ -1,3 +1,5 @@
+"use client";
+
 import { formatTimestamp, getActivityColor } from "@/lib/utils/dashboard";
 import { cn } from "@/lib/utils";
 import {
@@ -14,6 +16,7 @@ import type { LucideIcon } from "lucide-react";
 
 interface ActivityItemProps {
   activity: Activity;
+  now: number | null;
 }
 
 const activityIcons: Record<Activity["type"], LucideIcon> = {
@@ -25,7 +28,7 @@ const activityIcons: Record<Activity["type"], LucideIcon> = {
   ppt_export: Presentation,
 };
 
-export function ActivityItem({ activity }: ActivityItemProps) {
+export function ActivityItem({ activity, now }: ActivityItemProps) {
   const Icon = activityIcons[activity.type] || Bell;
   const iconColor = getActivityColor(activity.type);
 
@@ -46,9 +49,11 @@ export function ActivityItem({ activity }: ActivityItemProps) {
             {activity.description}
           </p>
         )}
-        <p className="text-muted-foreground mt-1 text-xs">
-          {formatTimestamp(activity.timestamp)}
-        </p>
+        {now !== null && (
+          <p className="text-muted-foreground mt-1 text-xs">
+            {formatTimestamp(activity.timestamp, now)}
+          </p>
+        )}
       </div>
     </div>
   );

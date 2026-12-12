@@ -39,7 +39,7 @@ const pageTitles: Record<string, string> = {
 export function TopNav({ className }: TopNavProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, profile, loading } = useUserProfile();
+  const { user, profile } = useUserProfile();
   const [unreadNotifications] = useState(3);
 
   const supabase = useMemo(() => createClient(), []);
@@ -53,10 +53,6 @@ export function TopNav({ className }: TopNavProps) {
   const pageTitle = pageTitles[pathname] || "Dashboard";
   const { userInitials, userName } = getUserDisplayInfo(user, profile);
   const avatarUrl = useAvatarUrl(profile?.avatar);
-
-  if (loading) {
-    return null;
-  }
 
   return (
     <header

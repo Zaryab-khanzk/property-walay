@@ -28,17 +28,21 @@ export function UserMenu() {
   useEffect(() => {
     let mounted = true;
 
-    const getUser = async () => {
+    const getSession = async () => {
       const {
-        data: { user },
-      } = await supabase.auth.getUser();
+        data: { session },
+        error,
+      } = await supabase.auth.getSession();
       if (mounted) {
-        setUser(user);
+        if (error) {
+          console.error("Error reading auth session:", error);
+        }
+        setUser(session?.user ?? null);
         setLoading(false);
       }
     };
 
-    getUser();
+    void getSession();
 
     const {
       data: { subscription },
