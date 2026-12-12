@@ -11,6 +11,7 @@ interface ChatSidebarProps {
   onSelect: (id: string) => void;
   onNew: () => void;
   onDelete: (id: string) => void;
+  disabled?: boolean;
 }
 
 export function ChatSidebar({
@@ -19,12 +20,19 @@ export function ChatSidebar({
   onSelect,
   onNew,
   onDelete,
+  disabled = false,
 }: ChatSidebarProps) {
   return (
     <div className="bg-card flex h-full w-64 shrink-0 flex-col border-r">
       <div className="flex items-center justify-between border-b p-4">
         <h2 className="text-sm font-semibold">Chat History</h2>
-        <Button variant="ghost" size="icon" onClick={onNew} className="h-8 w-8">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onNew}
+          disabled={disabled}
+          className="h-8 w-8"
+        >
           <Plus className="h-4 w-4" />
         </Button>
       </div>

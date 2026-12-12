@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bot, Loader2, ChevronDown, PanelLeftClose, PanelLeft } from "lucide-react";
+import {
+  Bot,
+  Loader2,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeft,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useChatbot } from "@/hooks/use-chatbot";
 import { ChatSidebar } from "./chat-sidebar";
@@ -13,6 +19,7 @@ export function ChatPage() {
     sessions,
     activeSession,
     activeSessionId,
+    ready,
     loading,
     loadingMore,
     setActiveSessionId,
@@ -41,6 +48,7 @@ export function ChatPage() {
           onSelect={setActiveSessionId}
           onNew={createNewSession}
           onDelete={deleteSession}
+          disabled={!ready}
         />
       )}
 
@@ -87,6 +95,7 @@ export function ChatPage() {
                   <button
                     key={q}
                     onClick={() => sendMessage(q)}
+                    disabled={!ready}
                     className="bg-muted hover:bg-muted/80 rounded-full px-4 py-2 text-xs transition-colors"
                   >
                     {q}
@@ -137,7 +146,7 @@ export function ChatPage() {
 
         {/* Input */}
         <div className="border-t">
-          <ChatInput onSend={sendMessage} disabled={loading} />
+          <ChatInput onSend={sendMessage} disabled={!ready || loading} />
         </div>
       </div>
     </div>

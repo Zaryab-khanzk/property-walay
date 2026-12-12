@@ -1,34 +1,38 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 import type {
   ChatSession,
   ChatMessage,
   ChatResponseItem,
-  WebhookFilters,
   WebhookProperty,
 } from "@/types/chatbot";
 import { sendChatQuery, loadMoreProperties } from "@/lib/api/chatbot";
+import { useUserProfile } from "@/hooks/use-user-profile";
 
 const STORAGE_KEY = "chatbot_sessions";
+
+function storageKeyForUser(userId: string): string {
+  return `${STORAGE_KEY}:${userId}`;
+}
 
 function generateId(): string {
   return crypto.randomUUID();
 }
 
-function loadSessions(): ChatSession[] {
+function loadSessions(userId: string): ChatSession[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKeyForUser(userId));
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
 }
 
-function persistSessions(sessions: ChatSession[]) {
+function persistSessions(userId: string, sessions: ChatSession[]) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+  localStorage.setItem(storageKeyForUser(userId), JSON.stringify(sessions));
 }
 
 function titleFromQuery(query: string): string {
@@ -36,32 +40,42 @@ function titleFromQuery(query: string): string {
 }
 
 export function useChatbot() {
+  const { user } = useUserProfile();
+  const userId = user?.id ?? null;
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const initialized = useRef(false);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const ready = userId !== null && loadedUserId === userId;
 
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    const stored = loadSessions();
+    if (!userId) {
+      setSessions([]);
+      setActiveSessionId(null);
+      setLoadedUserId(null);
+      return;
+    }
+
+    const stored = loadSessions(userId);
     setSessions(stored);
-    if (stored.length > 0) {
-      setActiveSessionId(stored[0].id);
-    }
-  }, []);
+    setActiveSessionId(stored[0]?.id ?? null);
+    setLoadedUserId(userId);
+  }, [userId]);
 
   useEffect(() => {
-    if (initialized.current) {
-      persistSessions(sessions);
+    if (ready && userId) {
+      persistSessions(userId, sessions);
     }
-  }, [sessions]);
+  }, [sessions, userId, ready]);
 
-  const activeSession =
-    sessions.find((s) => s.id === activeSessionId) ?? null;
+  const activeSession = ready
+    ? (sessions.find((s) => s.id === activeSessionId) ?? null)
+    : null;
 
-  const createNewSession = useCallback((): string => {
+  const createNewSession = useCallback((): string | null => {
+    if (!ready) return null;
+
     const session: ChatSession = {
       id: generateId(),
       title: "New Chat",
@@ -71,10 +85,12 @@ export function useChatbot() {
     setSessions((prev) => [session, ...prev]);
     setActiveSessionId(session.id);
     return session.id;
-  }, []);
+  }, [ready]);
 
   const deleteSession = useCallback(
     (sessionId: string) => {
+      if (!ready) return;
+
       setSessions((prev) => prev.filter((s) => s.id !== sessionId));
       if (activeSessionId === sessionId) {
         setSessions((prev) => {
@@ -84,11 +100,13 @@ export function useChatbot() {
         });
       }
     },
-    [activeSessionId]
+    [activeSessionId, ready]
   );
 
   const sendMessage = useCallback(
     async (query: string) => {
+      if (!ready) return;
+
       let sessionId = activeSessionId;
 
       if (!sessionId) {
@@ -184,10 +202,11 @@ export function useChatbot() {
         setLoading(false);
       }
     },
-    [activeSessionId]
+    [activeSessionId, ready]
   );
 
   const loadMore = useCallback(async () => {
+    if (!ready) return;
     if (!activeSession?.lastFilters) return;
 
     const nextPage = (activeSession.lastPage ?? 1) + 1;
@@ -227,12 +246,13 @@ export function useChatbot() {
     } finally {
       setLoadingMore(false);
     }
-  }, [activeSession]);
+  }, [activeSession, ready]);
 
   return {
-    sessions,
+    sessions: ready ? sessions : [],
     activeSession,
     activeSessionId,
+    ready,
     loading,
     loadingMore,
     setActiveSessionId,
